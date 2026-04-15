@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #060e20;
+  --color-on-secondary-fixed: #003a45;
+  --color-on-primary: #012678;
+  --color-tertiary-dim: #699cff;
+  --color-secondary: #53ddfc;
+  --color-on-background: #dee5ff;
+  --color-tertiary-fixed: #8ab0ff;
+  --color-primary-fixed-dim: #829aef;
+  --color-on-error-container: #ffb2b9;
+  --color-on-primary-fixed: #000c36;
+  --color-on-primary-container: #001c5e;
+  --color-tertiary-fixed-dim: #73a2ff;
+  --color-tertiary: #699cff;
+  --color-on-tertiary-fixed: #00163b;
+  --color-on-secondary-container: #ecfaff;
+  --color-tertiary-container: #4388fd;
+  --color-outline-variant: #40485d;
+  --color-inverse-surface: #faf8ff;
+  --color-secondary-fixed-dim: #48d4f3;
+  --color-secondary-dim: #40ceed;
+  --color-secondary-fixed: #65e1ff;
+  --color-on-error: #490013;
+  --color-on-primary-fixed-variant: #0e2e7f;
+  --color-on-tertiary-container: #000311;
+  --color-surface-bright: #1f2b49;
+  --color-inverse-primary: #415aab;
+  --color-error-container: #a70138;
+  --color-primary-dim: #829aef;
+  --color-surface-tint: #93aaff;
+  --color-surface-container: #0f1930;
+  --color-surface-container-high: #141f38;
+  --color-on-surface-variant: #a3aac4;
+  --color-error-dim: #d73357;
+  --color-surface-dim: #060e20;
+  --color-surface-variant: #192540;
+  --color-on-secondary-fixed-variant: #005969;
+  --color-error: #ff6e84;
+  --color-on-secondary: #004b58;
+  --color-surface: #060e20;
+  --color-surface-container-lowest: #000000;
+  --color-on-tertiary: #001e4a;
+  --color-on-surface: #dee5ff;
+  --color-surface-container-low: #091328;
+  --color-inverse-on-surface: #4d556b;
+  --color-primary-fixed: #8fa7fe;
+  --color-secondary-container: #00687a;
+  --color-primary: #93aaff;
+  --color-primary-container: #849df2;
+  --color-on-tertiary-fixed-variant: #00377b;
+  --color-surface-container-highest: #192540;
+  --color-outline: #6d758c;
+
+  --font-headline: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Manrope", sans-serif;
+}
+
+@layer utilities {
+  .glass-card {
+    background: rgba(25, 37, 64, 0.6);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  .text-glow {
+    text-shadow: 0 0 15px rgba(83, 221, 252, 0.4);
+  }
+  .neon-border {
+    box-shadow: 0 0 10px rgba(83, 221, 252, 0.2);
+  }
+}

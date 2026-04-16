@@ -1,4 +1,11 @@
-import { MdDownload, MdRefresh, MdCheckCircle } from 'react-icons/md';
+import { MdDownload, MdRefresh, MdCheckCircle, MdArrowUpward, MdArrowDownward } from 'react-icons/md';
+
+function formatBytes(bytes) {
+  if (!bytes && bytes !== 0) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
 
 export default function DownloadResult({ file, algorithm, mode, processedBlob, processedFilename, resetFlow }) {
 
@@ -10,13 +17,18 @@ export default function DownloadResult({ file, algorithm, mode, processedBlob, p
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    // Use backend-decided filename; fall back only if not set
     link.download = processedFilename ?? (mode === 'encrypt' ? `${file?.name}.enc` : `decrypted_${file?.name}`);
     link.click();
     URL.revokeObjectURL(url);
   };
 
   const isEncrypt = mode === 'encrypt';
+
+  // Size comparison
+  const originalSize = file?.size ?? null;
+  const outputSize = processedBlob?.size ?? null;
+  const sizeDelta = (originalSize && outputSize) ? outputSize - originalSize : null;
+  const sizeIncreased = sizeDelta > 0;
 
   return (
     <div className="flex flex-col items-start gap-6 animate-in slide-in-from-right duration-500 w-full">
@@ -26,13 +38,13 @@ export default function DownloadResult({ file, algorithm, mode, processedBlob, p
           Complete
         </span>
         <h2 className="text-4xl font-headline font-bold text-on-surface leading-[1.1] tracking-tighter mb-4">
-          Asset <br />
+          File <br />
           <span className="text-transparent bg-clip-text bg-linear-to-r from-secondary to-tertiary">
             {isEncrypt ? 'Encrypted' : 'Decrypted'}
           </span>
         </h2>
         <p className="text-on-surface-variant font-body text-sm max-w-[280px] leading-relaxed">
-          Operation completed successfully. Your processed file is ready to retrieve.
+          Operation completed successfully. Your processed file is ready to download.
         </p>
       </div>
 
@@ -57,7 +69,7 @@ export default function DownloadResult({ file, algorithm, mode, processedBlob, p
 
           <div className="h-px w-full bg-outline-variant/20 mb-4" />
 
-          {/* 4 info tiles — now reflects actual algorithm & mode */}
+          {/* Info tiles */}
           <div className="grid grid-cols-2 gap-3 text-[11px] font-label">
             <div className="bg-surface-container rounded-lg p-3">
               <p className="text-on-surface-variant uppercase tracking-widest mb-1">Operation</p>
@@ -69,13 +81,25 @@ export default function DownloadResult({ file, algorithm, mode, processedBlob, p
               <p className="text-on-surface-variant uppercase tracking-widest mb-1">Algorithm</p>
               <p className="text-tertiary font-bold">{algorithm}</p>
             </div>
+
+            {/* #4 — Size comparison tile */}
             <div className="bg-surface-container rounded-lg p-3">
-              <p className="text-on-surface-variant uppercase tracking-widest mb-1">Retention</p>
-              <p className="text-primary font-bold">Zero</p>
+              <p className="text-on-surface-variant uppercase tracking-widest mb-1">Input Size</p>
+              <p className="text-on-surface font-bold">{formatBytes(originalSize)}</p>
             </div>
             <div className="bg-surface-container rounded-lg p-3">
-              <p className="text-on-surface-variant uppercase tracking-widest mb-1">Source</p>
-              <p className="text-on-surface-variant/70 font-bold truncate">{file?.name ?? '—'}</p>
+              <p className="text-on-surface-variant uppercase tracking-widest mb-1">Output Size</p>
+              <div className="flex items-center gap-1">
+                <p className="text-on-surface font-bold">{formatBytes(outputSize)}</p>
+                {sizeDelta !== null && (
+                  <span className={`flex items-center text-[9px] font-bold ml-1 ${sizeIncreased ? 'text-error/70' : 'text-secondary/70'}`}>
+                    {sizeIncreased
+                      ? <MdArrowUpward className="text-[10px]" />
+                      : <MdArrowDownward className="text-[10px]" />}
+                    {formatBytes(Math.abs(sizeDelta))}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -92,7 +116,7 @@ export default function DownloadResult({ file, algorithm, mode, processedBlob, p
             onClick={handleDownload}
             className="flex-2 py-4 rounded-xl bg-linear-to-br from-primary to-tertiary text-on-primary font-label font-bold tracking-tight shadow-xl shadow-primary/20 hover:shadow-primary/40 active:scale-95 transition-all flex justify-center items-center gap-2 uppercase"
           >
-            <MdDownload /> Retrieve File
+            <MdDownload /> Download File
           </button>
         </div>
       </div>

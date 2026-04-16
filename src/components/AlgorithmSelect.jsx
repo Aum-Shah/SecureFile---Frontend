@@ -1,12 +1,18 @@
-import { useState } from 'react';
-import { MdSecurity, MdArrowForward } from 'react-icons/md';
+import { useState, useEffect } from 'react';
+import { MdEnhancedEncryption, MdHistoryEdu, MdArrowForward } from 'react-icons/md';
 
 export default function AlgorithmSelect({ algorithm, setAlgorithm, nextStep }) {
   const [selectedAlgo, setSelectedAlgo] = useState(algorithm || 'AES');
 
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Enter') { setAlgorithm(selectedAlgo); nextStep(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedAlgo, nextStep, setAlgorithm]);
+
   const algorithms = [
-    { id: 'AES', name: 'AES-256', description: 'Advanced Encryption Standard. Military-grade symmetric encryption (Recommended).' },
-    { id: 'Caesar', name: 'Caesar Cipher', description: 'Educational classic substitution cipher. Fast but not secure against modern attacks.' },
+    { id: 'AES', name: 'AES-256', icon: MdEnhancedEncryption, description: 'Advanced Encryption Standard. Military-grade symmetric encryption (Recommended).' },
+    { id: 'Caesar', name: 'Caesar Cipher', icon: MdHistoryEdu, description: 'Educational classic substitution cipher. Fast but not secure against modern attacks.' },
   ];
 
   return (
@@ -20,7 +26,7 @@ export default function AlgorithmSelect({ algorithm, setAlgorithm, nextStep }) {
           <span className="text-transparent bg-clip-text bg-linear-to-r from-tertiary to-primary">Cryptography</span>
         </h2>
         <p className="text-on-surface-variant font-body text-sm max-w-[280px] leading-relaxed">
-          Choose your preferred mathematical protocol to securely encode or decode your asset.
+          Choose your preferred mathematical protocol to securely encode or decode your files.
         </p>
       </div>
 
@@ -39,7 +45,7 @@ export default function AlgorithmSelect({ algorithm, setAlgorithm, nextStep }) {
             )}
             <div className="flex items-center gap-4 mb-2">
               <div className={`p-2 rounded-lg ${selectedAlgo === algo.id ? 'bg-secondary/20 text-secondary' : 'bg-surface-bright text-on-surface-variant'}`}>
-                <MdSecurity className={selectedAlgo === algo.id ? 'text-glow' : ''} />
+                <algo.icon className={selectedAlgo === algo.id ? 'text-glow' : ''} />
               </div>
               <h3 className="text-xl font-headline font-bold text-on-surface tracking-tight">{algo.name}</h3>
             </div>

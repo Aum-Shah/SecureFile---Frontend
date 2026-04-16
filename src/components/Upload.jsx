@@ -1,7 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   MdFileUpload, MdVerifiedUser, MdArrowForward,
   MdInsertDriveFile, MdClose, MdWarning,
+  MdPictureAsPdf, MdImage, MdVideoFile, MdAudioFile,
+  MdFolderZip, MdCode, MdDescription, MdTableChart,
 } from 'react-icons/md';
 import { useApiConfig } from '../hooks/useApiConfig';
 
@@ -9,6 +11,20 @@ function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function getFileIcon(file) {
+  const mime = file.type || '';
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (mime === 'application/pdf' || ext === 'pdf') return MdPictureAsPdf;
+  if (mime.startsWith('image/')) return MdImage;
+  if (mime.startsWith('video/')) return MdVideoFile;
+  if (mime.startsWith('audio/')) return MdAudioFile;
+  if (['zip', 'rar', '7z', 'tar', 'gz', 'bz2'].includes(ext)) return MdFolderZip;
+  if (['js', 'ts', 'jsx', 'tsx', 'py', 'java', 'c', 'cpp', 'cs', 'html', 'css', 'json', 'xml', 'yaml', 'yml'].includes(ext)) return MdCode;
+  if (['txt', 'md', 'log', 'csv'].includes(ext)) return MdDescription;
+  if (['xls', 'xlsx', 'ods'].includes(ext)) return MdTableChart;
+  return MdInsertDriveFile;
 }
 
 // Calls the backend /inspect endpoint to check if the file is SecureFile-encrypted.
@@ -32,6 +48,7 @@ export default function Upload({ setFile, mode, nextStep, prevStep }) {
   const [inspecting, setInspecting] = useState(false);
   const [warning, setWarning] = useState(null); // string or null
   const fileInputRef = useRef(null);
+  const FileIcon = staged ? getFileIcon(staged) : MdInsertDriveFile;
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -87,6 +104,16 @@ export default function Upload({ setFile, mode, nextStep, prevStep }) {
     nextStep();
   };
 
+  // #7 — Enter key confirms the staged file
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Enter' && staged && !inspecting) confirmAndProceed();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staged, inspecting]);
+
   return (
     <div className="flex flex-col items-start gap-6 animate-in slide-in-from-right duration-500 w-full">
       {/* Header */}
@@ -96,10 +123,10 @@ export default function Upload({ setFile, mode, nextStep, prevStep }) {
         </span>
         <h2 className="text-4xl font-headline font-bold text-on-surface leading-[1.1] tracking-tighter mb-4">
           Upload <br />
-          <span className="text-transparent bg-clip-text bg-linear-to-r from-secondary to-tertiary">Your Asset</span>
+          <span className="text-transparent bg-clip-text bg-linear-to-r from-secondary to-tertiary">Your File</span>
         </h2>
         <p className="text-on-surface-variant font-body text-sm max-w-[280px] leading-relaxed">
-          Drop any file type below. Processing happens entirely in your browser — nothing leaves your device.
+          Drop any file type below. Your files will be processed instantly.
         </p>
       </div>
 
@@ -115,7 +142,7 @@ export default function Upload({ setFile, mode, nextStep, prevStep }) {
             <div className="flex items-center gap-4 mb-4">
               <div className={`p-3 rounded-xl border shrink-0 ${warning ? 'bg-error/15 border-error/20' : 'bg-secondary/15 border-secondary/20'
                 }`}>
-                <MdInsertDriveFile className={`text-2xl ${warning ? 'text-error' : 'text-secondary'}`} />
+                <FileIcon className={`text-2xl ${warning ? 'text-error' : 'text-secondary'}`} />
               </div>
               <div className="flex-1 min-w-0">
                 <p className={`text-[10px] font-label font-bold uppercase tracking-widest mb-0.5 ${inspecting ? 'text-tertiary' : warning ? 'text-error' : 'text-secondary'

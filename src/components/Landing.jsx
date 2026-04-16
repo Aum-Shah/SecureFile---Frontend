@@ -15,8 +15,8 @@ const FEATURES = [
   },
   {
     icon: MdSpeed,
-    title: 'On-the-Fly Processing',
-    desc: 'Files never touch a server. Everything runs in your browser — zero latency, zero exposure.',
+    title: 'Dual Cipher Support',
+    desc: 'Choose between AES-256-GCM or Caesar Cipher for exploring cryptography concepts.',
     color: 'text-tertiary',
     glow: 'shadow-[0_0_12px_rgba(105,156,255,0.3)]',
     border: 'border-tertiary/20',
@@ -40,6 +40,7 @@ const TEAM = [
     role: 'Frontend & Cryptography',
     gradient: 'from-secondary to-tertiary',
     textColor: 'text-on-secondary-fixed',
+    photo: null, // e.g. 'https://example.com/devansh.jpg'
   },
   {
     initial: 'A',
@@ -47,6 +48,7 @@ const TEAM = [
     role: 'Backend & API Design',
     gradient: 'from-primary to-secondary',
     textColor: 'text-on-primary',
+    photo: null,
   },
   {
     initial: 'P',
@@ -54,6 +56,7 @@ const TEAM = [
     role: 'UI/UX & Documentation',
     gradient: 'from-tertiary to-primary',
     textColor: 'text-on-primary',
+    photo: null,
   },
 ];
 
@@ -123,7 +126,7 @@ export default function Landing({ onStart }) {
             Your Files
           </h1>
           <p className="text-on-surface-variant font-body text-sm leading-relaxed max-w-[280px] mx-auto">
-            Military-grade file encryption &amp; decryption. Zero server retention. No accounts. No traces.
+            Advanced file protection site featuring AES 256 bit encryption and Caesar cryptography.
           </p>
         </div>
 
@@ -185,8 +188,12 @@ export default function Landing({ onStart }) {
             <div className="divide-y divide-outline-variant/10">
               {TEAM.map((member) => (
                 <div key={member.name} className="flex items-center gap-4 px-5 py-4 hover:bg-surface-container-high/30 transition-colors">
-                  <div className={`w-10 h-10 rounded-full bg-linear-to-br ${member.gradient} shrink-0 flex items-center justify-center shadow-md`}>
-                    <span className={`font-headline font-extrabold ${member.textColor} text-base`}>{member.initial}</span>
+                  {/* Avatar: photo if set, otherwise gradient initial */}
+                  <div className={`w-10 h-10 rounded-full shrink-0 overflow-hidden shadow-md ${!member.photo ? `bg-linear-to-br ${member.gradient} flex items-center justify-center` : ''}`}>
+                    {member.photo
+                      ? <img src={member.photo} alt={member.name} className="w-full h-full object-cover" />
+                      : <span className={`font-headline font-extrabold ${member.textColor} text-base`}>{member.initial}</span>
+                    }
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-headline font-bold text-on-surface truncate">{member.name}</h3>
@@ -201,7 +208,7 @@ export default function Landing({ onStart }) {
         {/* Bottom spacer label */}
         <div className={`mt-10 text-center transition-all duration-700 ${visible ? 'opacity-100' : 'opacity-0'}`} style={{ transitionDelay: '1000ms' }}>
           <p className="text-[10px] font-label text-on-surface-variant/40 uppercase tracking-widest">
-            SecureFile · Client-Side Only · Zero Retention
+            Secure File · AES-256-GCM · Applied Cryptography
           </p>
         </div>
       </main>

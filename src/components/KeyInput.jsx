@@ -88,6 +88,7 @@ export default function KeyInput({
                 type={showKey ? 'text' : 'password'}
                 value={keyInput}
                 onChange={(e) => setKeyInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleNext(); }}
                 placeholder="Enter cryptographic key"
                 className="w-full bg-surface-container border border-outline-variant/30 rounded-xl px-4 py-4 text-on-surface font-body outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-all"
               />
@@ -122,10 +123,10 @@ export default function KeyInput({
               onClick={handleNext}
               disabled={!canProceed}
               className={`flex-1 py-4 px-6 rounded-xl font-label font-bold tracking-tight shadow-xl transition-all uppercase flex justify-center items-center gap-2 ${canProceed
-                  ? mode === 'encrypt'
-                    ? 'bg-linear-to-br from-secondary to-primary text-on-secondary-fixed shadow-secondary/20 active:scale-95 cursor-pointer'
-                    : 'bg-linear-to-br from-error to-error-dim text-on-error shadow-error/20 active:scale-95 cursor-pointer'
-                  : 'bg-surface-container-high text-on-surface-variant cursor-not-allowed border border-outline-variant/20'
+                ? mode === 'encrypt'
+                  ? 'bg-linear-to-br from-secondary to-primary text-on-secondary-fixed shadow-secondary/20 active:scale-95 cursor-pointer'
+                  : 'bg-linear-to-br from-error to-error-dim text-on-error shadow-error/20 active:scale-95 cursor-pointer'
+                : 'bg-surface-container-high text-on-surface-variant cursor-not-allowed border border-outline-variant/20'
                 }`}
             >
               Execute {mode}

@@ -109,7 +109,7 @@ export default function Processing({
             ? errorType === 'network'
               ? `Could not reach ${apiUrl}. Verify the backend is running or update the URL in Settings.`
               : error
-            : file ? `Processing: ${file.name}` : 'Processing your asset. Do not close this window.'}
+            : file ? `Processing: ${file.name}` : 'Processing your file. Do not close this window.'}
         </p>
         {error && (
           <button
@@ -136,7 +136,7 @@ export default function Processing({
                 <MdMemory className={`text-xl ${isDone ? 'text-secondary text-glow' : error ? 'text-error' : 'text-tertiary'}`} />
               </div>
               <div>
-                <p className="text-sm font-headline font-bold text-on-surface">{file?.name ?? 'Asset'}</p>
+                <p className="text-sm font-headline font-bold text-on-surface">{file?.name ?? 'File'}</p>
                 <p className="text-[10px] font-label text-on-surface-variant uppercase tracking-wider">
                   {algorithm} · {mode}
                 </p>

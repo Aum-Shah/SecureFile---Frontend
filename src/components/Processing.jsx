@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import {
   MdArrowBack,
   MdCheckCircle,
@@ -46,6 +46,10 @@ export default function Processing({
   const [attempt, setAttempt] = useState(0);
 
   const isDone = progress >= 100 && !error;
+
+  // The parent passes a new nextStep on every render. As an Effect Event it is
+  // always current without being a dependency that restarts the upload.
+  const onComplete = useEffectEvent(() => nextStep());
 
   useEffect(() => {
     if (!file) return;
@@ -96,7 +100,7 @@ export default function Processing({
             setProgress(100);
             setLogLines((prev) => [...prev, 'Operation complete']);
             timerId = setTimeout(() => {
-              if (!controller.signal.aborted) nextStep();
+              if (!controller.signal.aborted) onComplete();
             }, 550);
             return;
           } else if (event.type === 'error') {
@@ -130,7 +134,6 @@ export default function Processing({
     apiUrl,
     setProcessedBlob,
     setProcessedFilename,
-    nextStep,
   ]);
 
   if (!file) {

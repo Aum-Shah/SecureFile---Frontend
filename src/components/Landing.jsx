@@ -1,35 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
-import { MdArrowForward, MdLock, MdShield, MdSpeed, MdCode } from 'react-icons/md';
-import BackgroundDecor from './BackgroundDecor';
-
+import { useState } from 'react';
+import {
+  MdArrowForward,
+  MdLock,
+  MdShield,
+  MdSpeed,
+  MdVerifiedUser,
+} from 'react-icons/md';
 
 const FEATURES = [
   {
     icon: MdShield,
     title: 'AES-256 Encryption',
-    desc: 'Military-grade symmetric cipher used by governments and security agencies worldwide.',
-    color: 'text-secondary',
-    glow: 'shadow-[0_0_12px_rgba(83,221,252,0.3)]',
-    border: 'border-secondary/20',
-    bg: 'bg-secondary/10',
+    desc: 'Strong symmetric encryption powered by your passphrase to protect sensitive files and binary archives.',
+    iconBg: 'bg-secondary/10 border-secondary/25 text-secondary',
   },
   {
     icon: MdSpeed,
     title: 'Dual Cipher Support',
-    desc: 'Choose between AES-256-GCM or Caesar Cipher for exploring cryptography concepts.',
-    color: 'text-tertiary',
-    glow: 'shadow-[0_0_12px_rgba(105,156,255,0.3)]',
-    border: 'border-tertiary/20',
-    bg: 'bg-tertiary/10',
+    desc: 'Switch seamlessly between modern AES-256 and classical Caesar substitution (shifts 1–25).',
+    iconBg: 'bg-tertiary/10 border-tertiary/25 text-tertiary',
   },
   {
-    icon: MdCode,
-    title: 'Open Architecture',
-    desc: 'Built with React + Vite. Modular, transparent, and auditable source code.',
-    color: 'text-primary',
-    glow: 'shadow-[0_0_12px_rgba(147,170,255,0.3)]',
-    border: 'border-primary/20',
-    bg: 'bg-primary/10',
+    icon: MdVerifiedUser,
+    title: 'Zero Storage & Header Check',
+    desc: 'Pre-flight header inspection prevents double encryption while files stream in memory without disk retention.',
+    iconBg: 'bg-primary/10 border-primary/25 text-primary',
   },
 ];
 
@@ -40,7 +35,7 @@ const TEAM = [
     role: 'Frontend & Cryptography',
     gradient: 'from-secondary to-tertiary',
     textColor: 'text-on-secondary-fixed',
-    photo: null, // e.g. 'https://example.com/devansh.jpg'
+    photo: null, // e.g. '/team/devansh.jpg' or 'https://...'
   },
   {
     initial: 'A',
@@ -60,158 +55,166 @@ const TEAM = [
   },
 ];
 
-export default function Landing({ onStart }) {
-  const [visible, setVisible] = useState(false);
-  const [featureIndex, setFeatureIndex] = useState(0);
-  const intervalRef = useRef(null);
-
-  useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 100);
-    intervalRef.current = setInterval(() => {
-      setFeatureIndex((i) => (i + 1) % FEATURES.length);
-    }, 2800);
-    return () => {
-      clearTimeout(t);
-      clearInterval(intervalRef.current);
-    };
-  }, []);
+function MemberAvatar({ member }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const showPhoto = Boolean(member.photo) && !imgFailed;
 
   return (
-    <div className="relative w-full min-h-screen flex flex-col">
-      {/* Shared canvas network — same as wizard steps */}
-      <BackgroundDecor />
-
-      {/* Glow orbs on top of canvas for extra depth */}
-      <div className="fixed top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-primary/5 blur-[140px] pointer-events-none z-0" />
-      <div className="fixed bottom-0 right-0 w-80 h-80 rounded-full bg-secondary/8 blur-[120px] pointer-events-none z-0" />
-      <div className="fixed top-0 left-0 w-64 h-64 rounded-full bg-tertiary/5 blur-[100px] pointer-events-none z-0" />
-
-      {/* Minimal top nav */}
-      <nav className={`relative z-10 flex items-center justify-between px-6 pt-8 pb-2 max-w-lg mx-auto w-full transition-all duration-700 ${visible ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="flex items-center gap-2">
-          <MdLock className="text-secondary text-lg" />
-          <span className="font-headline font-bold text-on-surface text-base tracking-tight">SecureFile</span>
-        </div>
-        <span className="px-2 py-0.5 bg-surface-container-high border border-outline-variant/20 rounded-full text-[11px] font-label font-bold text-on-surface-variant uppercase tracking-widest">
-          Mini Project · 4 Sem
+    <div
+      className={`w-10 h-10 rounded-full shrink-0 overflow-hidden shadow-sm ${
+        !showPhoto
+          ? `bg-linear-to-br ${member.gradient} flex items-center justify-center`
+          : 'border border-outline-variant/30'
+      }`}
+    >
+      {showPhoto ? (
+        <img
+          src={member.photo}
+          alt={member.name}
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <span className={`font-headline font-bold ${member.textColor} text-sm`}>
+          {member.initial}
         </span>
-      </nav>
+      )}
+    </div>
+  );
+}
 
-      <main className="relative z-10 flex flex-col items-center flex-1 px-6 pt-10 pb-10 max-w-lg mx-auto w-full">
+export default function Landing({ onStart }) {
+  return (
+    <div className="min-h-screen flex flex-col bg-background bg-ambient text-on-background">
+      {/* Top Navbar */}
+      <header className="border-b border-outline-variant/20 bg-background/80 backdrop-blur-md sticky top-0 z-30">
+        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-surface-container-high border border-secondary/30 flex items-center justify-center">
+              <MdLock className="text-secondary text-base" />
+            </div>
+            <span className="font-headline font-bold text-on-surface text-lg tracking-tight">
+              SecureFile
+            </span>
+          </div>
 
-        {/* Lock icon */}
-        <div
-          className={`relative transition-all duration-1000 ${visible ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}
-          style={{ transitionDelay: '0ms' }}
-        >
-          <div className="absolute w-24 h-24 -top-2 -left-2 rounded-full animate-ping bg-secondary/10" />
-          <div className="w-20 h-20 rounded-full bg-surface-container-high border border-secondary/30 flex items-center justify-center shadow-[0_0_30px_rgba(83,221,252,0.2)]">
-            <MdLock className="text-secondary text-4xl drop-shadow-[0_0_8px_rgba(83,221,252,0.8)]" />
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline-block px-2.5 py-1 bg-surface-container-high border border-outline-variant/30 rounded-full text-[11px] font-label font-semibold text-on-surface-variant uppercase tracking-wider">
+              Mini Project · 4 Sem
+            </span>
+            <button
+              type="button"
+              onClick={onStart}
+              className="px-4 py-2 rounded-xl bg-surface-container-high border border-outline-variant/40 hover:border-secondary/50 text-on-surface text-xs font-label font-semibold transition-colors"
+            >
+              Open App
+            </button>
           </div>
         </div>
+      </header>
 
+      <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-12 sm:py-16 space-y-12">
         {/* Hero */}
-        <div
-          className={`mt-8 text-center transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-          style={{ transitionDelay: '200ms' }}
-        >
-          <span className="inline-block px-3 py-1 bg-surface-container-high rounded-full text-secondary text-[10px] font-label font-bold uppercase tracking-[0.2em] mb-5 border border-secondary/20">
-            File Security · Applied Cryptography
-          </span>
-          <h1 className="text-5xl font-headline font-extrabold text-on-surface leading-[1.05] tracking-tighter mb-4">
-            The Digital <br />
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-secondary to-tertiary">
-              Fortress For
-            </span>{' '}<br />
-            Your Files
-          </h1>
-          <p className="text-on-surface-variant font-body text-sm leading-relaxed max-w-[280px] mx-auto">
-            Advanced file protection site featuring AES 256 bit encryption and Caesar cryptography.
-          </p>
-        </div>
+        <section className="text-center max-w-2xl mx-auto space-y-6">
+          <div className="w-14 h-14 rounded-2xl bg-surface-container-high border border-secondary/30 flex items-center justify-center mx-auto shadow-[0_0_24px_rgba(83,221,252,0.12)]">
+            <MdLock className="text-secondary text-2xl" />
+          </div>
 
-        {/* CTA */}
-        <div
-          className={`mt-8 w-full transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-          style={{ transitionDelay: '400ms' }}
-        >
-          <button
-            id="landing-start-btn"
-            onClick={onStart}
-            className="w-full py-5 rounded-2xl bg-linear-to-br from-secondary to-tertiary text-on-secondary-fixed font-label font-bold text-base uppercase tracking-wider shadow-[0_0_24px_rgba(83,221,252,0.35)] hover:shadow-[0_0_40px_rgba(83,221,252,0.55)] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-          >
-            Launch SecureFile <MdArrowForward className="text-xl" />
-          </button>
-        </div>
+          <div className="space-y-3">
+            <span className="inline-block px-3 py-1 rounded-full bg-surface-container-high border border-secondary/20 text-secondary text-[11px] font-label font-bold uppercase tracking-widest">
+              Applied Cryptography · Real-Time Processing
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-headline font-bold text-on-surface tracking-tight leading-[1.1]">
+              Secure File{' '}
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-secondary to-primary">
+                Encryption &amp; Decryption
+              </span>
+            </h1>
+            <p className="text-sm sm:text-base text-on-surface-variant font-body leading-relaxed max-w-xl mx-auto">
+              Protect files with AES-256 or explore classic Caesar cipher
+              transformations instantly, processed in memory with zero server
+              storage.
+            </p>
+          </div>
 
-        {/* Feature cards */}
-        <div
-          className={`mt-10 w-full grid grid-cols-1 gap-3 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-          style={{ transitionDelay: '600ms' }}
-        >
-          <p className="text-[10px] font-label text-on-surface-variant uppercase tracking-widest mb-1">— Core Features</p>
-          {FEATURES.map((f, i) => {
+          <div className="pt-1">
+            <button
+              id="landing-start-btn"
+              type="button"
+              onClick={onStart}
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-linear-to-r from-secondary to-tertiary text-on-secondary-fixed font-label font-bold text-sm uppercase tracking-wider shadow-[0_8px_24px_rgba(83,221,252,0.22)] hover:shadow-[0_8px_30px_rgba(83,221,252,0.35)] active:scale-[0.99] transition-all"
+            >
+              Launch SecureFile
+              <MdArrowForward className="text-lg" />
+            </button>
+          </div>
+        </section>
+
+        {/* Core Features */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {FEATURES.map((f) => {
             const Icon = f.icon;
-            const isActive = featureIndex === i;
             return (
               <div
                 key={f.title}
-                className={`flex items-start gap-4 p-4 rounded-2xl border glass-card transition-all duration-500 cursor-default ${isActive ? `${f.border} ${f.glow} ${f.bg}` : 'border-outline-variant/20 opacity-50'
-                  }`}
+                className="surface-card rounded-2xl border border-outline-variant/30 hover:border-secondary/40 transition-colors p-5 flex flex-col gap-3"
               >
-                <div className={`mt-0.5 p-2 rounded-lg bg-surface-container shrink-0 ${isActive ? f.color : 'text-on-surface-variant'}`}>
-                  <Icon className="text-xl" />
+                <div
+                  className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${f.iconBg}`}
+                >
+                  <Icon className="text-lg" />
                 </div>
-                <div className="text-left">
-                  <h3 className="text-sm font-headline font-bold text-on-surface mb-0.5">{f.title}</h3>
-                  <p className="text-[11px] text-on-surface-variant font-body leading-relaxed">{f.desc}</p>
+                <div>
+                  <h2 className="text-sm font-headline font-bold text-on-surface mb-1">
+                    {f.title}
+                  </h2>
+                  <p className="text-xs text-on-surface-variant font-body leading-relaxed">
+                    {f.desc}
+                  </p>
                 </div>
-                {isActive && <div className="ml-auto shrink-0 w-1 self-stretch rounded-full bg-linear-to-b from-transparent via-current to-transparent opacity-40" />}
               </div>
             );
           })}
-        </div>
+        </section>
 
-        {/* Team section */}
-        <div
-          className={`mt-10 w-full transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-          style={{ transitionDelay: '800ms' }}
-        >
-          <p className="text-[10px] font-label text-on-surface-variant uppercase tracking-widest mb-3">— Project Team</p>
-          <div className="glass-card rounded-2xl border border-outline-variant/20 overflow-hidden">
-            {/* Project meta strip */}
-            <div className="flex items-center justify-between px-5 py-3 border-b border-outline-variant/10 bg-surface-container-lowest/50">
-              <span className="text-[10px] font-label text-on-surface-variant uppercase tracking-widest">Dept. of Computer Engineering</span>
-              <span className="text-[10px] font-label font-bold text-secondary">2025-26</span>
-            </div>
-            {/* Team members */}
-            <div className="divide-y divide-outline-variant/10">
-              {TEAM.map((member) => (
-                <div key={member.name} className="flex items-center gap-4 px-5 py-4 hover:bg-surface-container-high/30 transition-colors">
-                  {/* Avatar: photo if set, otherwise gradient initial */}
-                  <div className={`w-10 h-10 rounded-full shrink-0 overflow-hidden shadow-md ${!member.photo ? `bg-linear-to-br ${member.gradient} flex items-center justify-center` : ''}`}>
-                    {member.photo
-                      ? <img src={member.photo} alt={member.name} className="w-full h-full object-cover" />
-                      : <span className={`font-headline font-extrabold ${member.textColor} text-base`}>{member.initial}</span>
-                    }
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-headline font-bold text-on-surface truncate">{member.name}</h3>
-                    <p className="text-[11px] text-on-surface-variant font-label truncate">{member.role}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+        {/* Project Team */}
+        <section className="surface-card rounded-2xl border border-outline-variant/30 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-outline-variant/20 bg-surface-container-low/70">
+            <span className="text-[11px] font-label font-semibold text-on-surface-variant uppercase tracking-wider">
+              Project Team · Dept. of Computer Engineering
+            </span>
+            <span className="text-[11px] font-label font-bold text-secondary">
+              2025–26
+            </span>
           </div>
-        </div>
 
-        {/* Bottom spacer label */}
-        <div className={`mt-10 text-center transition-all duration-700 ${visible ? 'opacity-100' : 'opacity-0'}`} style={{ transitionDelay: '1000ms' }}>
-          <p className="text-[10px] font-label text-on-surface-variant/40 uppercase tracking-widest">
-            Secure File · AES-256-GCM · Applied Cryptography
-          </p>
-        </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline-variant/20">
+            {TEAM.map((member) => (
+              <div
+                key={member.name}
+                className="flex items-center gap-3.5 px-5 py-4"
+              >
+                <MemberAvatar member={member} />
+                <div className="min-w-0">
+                  <h3 className="text-sm font-headline font-bold text-on-surface truncate">
+                    {member.name}
+                  </h3>
+                  <p className="text-xs text-on-surface-variant font-label truncate">
+                    {member.role}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t border-outline-variant/15 py-5">
+        <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-label text-on-surface-variant/60">
+          <span>SecureFile · Applied Cryptography</span>
+          <span>AES-256 · Caesar Cipher · React + FastAPI</span>
+        </div>
+      </footer>
     </div>
   );
 }

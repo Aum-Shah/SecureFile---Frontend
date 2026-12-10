@@ -58,26 +58,47 @@
   --font-label: "Manrope", sans-serif;
 }
 
-@layer utilities {
-  .glass-card {
-    background: rgba(25, 37, 64, 0.6);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+@layer base {
+  html {
+    color-scheme: dark;
   }
-  .text-glow {
-    text-shadow: 0 0 15px rgba(83, 221, 252, 0.4);
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-background);
   }
-  .neon-border {
-    box-shadow: 0 0 10px rgba(83, 221, 252, 0.2);
+
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
   }
 }
 
-/* Wizard step transition — blur in (glassmorphism complement) */
-@keyframes step-blur-in {
-  from { opacity: 0; filter: blur(8px); transform: scale(1.02); }
-  to   { opacity: 1; filter: blur(0px); transform: scale(1); }
+/* Soft ambient radial backdrop matching the navy/cyan palette */
+.bg-ambient {
+  background-image:
+    radial-gradient(ellipse 65% 40% at 50% -10%, rgba(83, 221, 252, 0.09), transparent),
+    radial-gradient(ellipse 50% 35% at 85% 100%, rgba(147, 170, 255, 0.07), transparent);
+}
+
+/* Clean elevated card surface */
+.surface-card {
+  background: rgba(15, 25, 48, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@keyframes step-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .step-enter {
-  animation: step-blur-in 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation: step-fade 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

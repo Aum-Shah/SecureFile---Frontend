@@ -1,124 +1,169 @@
-import { MdDownload, MdRefresh, MdCheckCircle, MdArrowUpward, MdArrowDownward } from 'react-icons/md';
+import {
+  MdDownload,
+  MdRefresh,
+  MdCheckCircle,
+  MdArrowUpward,
+  MdArrowDownward,
+  MdHome,
+} from 'react-icons/md';
 
 function formatBytes(bytes) {
-  if (!bytes && bytes !== 0) return '—';
+  if (!bytes && bytes !== 0) return '-';
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export default function DownloadResult({ file, algorithm, mode, processedBlob, processedFilename, resetFlow }) {
+export default function DownloadResult({
+  file,
+  algorithm,
+  mode,
+  processedBlob,
+  processedFilename,
+  onProcessAnother,
+  onGoHome,
+}) {
+  const isEncrypt = mode === 'encrypt';
+  const targetName =
+    processedFilename ??
+    (isEncrypt
+      ? `${file?.name ?? 'output'}.enc`
+      : `decrypted_${file?.name ?? 'output'}`);
 
   const handleDownload = () => {
-    const blob = processedBlob
-      ? processedBlob
-      : new Blob(['[Mock] content placeholder'], { type: 'application/octet-stream' });
-
-    const url = URL.createObjectURL(blob);
+    if (!processedBlob) return;
+    const url = URL.createObjectURL(processedBlob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = processedFilename ?? (mode === 'encrypt' ? `${file?.name}.enc` : `decrypted_${file?.name}`);
+    link.download = targetName;
     link.click();
     URL.revokeObjectURL(url);
   };
 
-  const isEncrypt = mode === 'encrypt';
-
-  // Size comparison
   const originalSize = file?.size ?? null;
   const outputSize = processedBlob?.size ?? null;
-  const sizeDelta = (originalSize && outputSize) ? outputSize - originalSize : null;
-  const sizeIncreased = sizeDelta > 0;
+  const sizeDelta =
+    originalSize !== null && outputSize !== null ? outputSize - originalSize : null;
+  const sizeIncreased = sizeDelta !== null && sizeDelta > 0;
 
   return (
-    <div className="flex flex-col items-start gap-6 animate-in slide-in-from-right duration-500 w-full">
-      {/* Header */}
-      <div className="z-10 mt-4">
-        <span className="inline-block px-3 py-1 bg-surface-container-high rounded-lg text-secondary text-[10px] font-label font-bold uppercase tracking-[0.2em] mb-4 border border-secondary/20">
+    <div className="space-y-6">
+      <div className="space-y-1.5">
+        <span className="text-[11px] font-label font-bold uppercase tracking-widest text-secondary">
           Complete
         </span>
-        <h2 className="text-4xl font-headline font-bold text-on-surface leading-[1.1] tracking-tighter mb-4">
-          File <br />
-          <span className="text-transparent bg-clip-text bg-linear-to-r from-secondary to-tertiary">
-            {isEncrypt ? 'Encrypted' : 'Decrypted'}
-          </span>
-        </h2>
-        <p className="text-on-surface-variant font-body text-sm max-w-[280px] leading-relaxed">
-          Operation completed successfully. Your processed file is ready to download.
+        <h1 className="text-2xl font-headline font-bold tracking-tight text-on-surface">
+          File {isEncrypt ? 'Encrypted' : 'Decrypted'}
+        </h1>
+        <p className="text-sm text-on-surface-variant font-body">
+          Operation completed successfully. Your file is ready to download.
         </p>
       </div>
 
-      {/* Result card */}
-      <div className="w-full space-y-4">
-        <div className="w-full glass-card p-6 rounded-2xl border border-secondary/30 shadow-[0_0_20px_rgba(83,221,252,0.1)] relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-2 h-full bg-secondary shadow-[0_0_10px_#53ddfc]" />
-
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 rounded-xl bg-secondary/20 border border-secondary/20 shadow-[0_0_12px_rgba(83,221,252,0.2)]">
-              <MdCheckCircle className="text-secondary text-2xl text-glow" />
-            </div>
-            <div>
-              <p className="text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-0.5">
-                Operation Successful
-              </p>
-              <h3 className="text-base font-headline font-bold text-on-surface tracking-tight truncate max-w-[200px]">
-                {file?.name ?? 'Unknown file'}
-              </h3>
-            </div>
+      {/* Result Card */}
+      <div className="rounded-xl border border-secondary/30 bg-surface-container p-5 space-y-4">
+        <div className="flex items-center gap-3.5">
+          <div className="p-2.5 rounded-xl bg-secondary/15 border border-secondary/25 text-secondary shrink-0">
+            <MdCheckCircle className="text-2xl" />
           </div>
-
-          <div className="h-px w-full bg-outline-variant/20 mb-4" />
-
-          {/* Info tiles */}
-          <div className="grid grid-cols-2 gap-3 text-[11px] font-label">
-            <div className="bg-surface-container rounded-lg p-3">
-              <p className="text-on-surface-variant uppercase tracking-widest mb-1">Operation</p>
-              <p className={`font-bold ${isEncrypt ? 'text-secondary' : 'text-error'}`}>
-                {isEncrypt ? 'Encrypted' : 'Decrypted'}
-              </p>
-            </div>
-            <div className="bg-surface-container rounded-lg p-3">
-              <p className="text-on-surface-variant uppercase tracking-widest mb-1">Algorithm</p>
-              <p className="text-tertiary font-bold">{algorithm}</p>
-            </div>
-
-            {/* #4 — Size comparison tile */}
-            <div className="bg-surface-container rounded-lg p-3">
-              <p className="text-on-surface-variant uppercase tracking-widest mb-1">Input Size</p>
-              <p className="text-on-surface font-bold">{formatBytes(originalSize)}</p>
-            </div>
-            <div className="bg-surface-container rounded-lg p-3">
-              <p className="text-on-surface-variant uppercase tracking-widest mb-1">Output Size</p>
-              <div className="flex items-center gap-1">
-                <p className="text-on-surface font-bold">{formatBytes(outputSize)}</p>
-                {sizeDelta !== null && (
-                  <span className={`flex items-center text-[9px] font-bold ml-1 ${sizeIncreased ? 'text-error/70' : 'text-secondary/70'}`}>
-                    {sizeIncreased
-                      ? <MdArrowUpward className="text-[10px]" />
-                      : <MdArrowDownward className="text-[10px]" />}
-                    {formatBytes(Math.abs(sizeDelta))}
-                  </span>
-                )}
-              </div>
-            </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-label font-bold uppercase tracking-wider text-secondary">
+              Ready for Download
+            </p>
+            <h2
+              className="text-base font-headline font-bold text-on-surface truncate"
+              title={targetName}
+            >
+              {targetName}
+            </h2>
           </div>
         </div>
 
-        {/* Action row */}
-        <div className="flex gap-4 w-full pt-2">
+        <div className="grid grid-cols-2 gap-3 text-xs font-label">
+          <div className="bg-surface-container-low rounded-lg p-3 border border-outline-variant/20">
+            <p className="text-[10px] uppercase tracking-wider text-on-surface-variant mb-1">
+              Operation
+            </p>
+            <p className={`font-bold ${isEncrypt ? 'text-secondary' : 'text-error'}`}>
+              {isEncrypt ? 'Encrypted' : 'Decrypted'}
+            </p>
+          </div>
+
+          <div className="bg-surface-container-low rounded-lg p-3 border border-outline-variant/20">
+            <p className="text-[10px] uppercase tracking-wider text-on-surface-variant mb-1">
+              Algorithm
+            </p>
+            <p className="text-tertiary font-bold">
+              {algorithm === 'AES' ? 'AES-256' : 'Caesar Cipher'}
+            </p>
+          </div>
+
+          <div className="bg-surface-container-low rounded-lg p-3 border border-outline-variant/20">
+            <p className="text-[10px] uppercase tracking-wider text-on-surface-variant mb-1">
+              Input Size
+            </p>
+            <p className="text-on-surface font-bold tabular-nums">
+              {formatBytes(originalSize)}
+            </p>
+          </div>
+
+          <div className="bg-surface-container-low rounded-lg p-3 border border-outline-variant/20">
+            <p className="text-[10px] uppercase tracking-wider text-on-surface-variant mb-1">
+              Output Size
+            </p>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-on-surface font-bold tabular-nums">
+                {formatBytes(outputSize)}
+              </span>
+              {sizeDelta !== null && sizeDelta !== 0 && (
+                <span
+                  className={`inline-flex items-center text-[10px] font-semibold ${
+                    sizeIncreased ? 'text-on-surface-variant' : 'text-secondary'
+                  }`}
+                >
+                  {sizeIncreased ? (
+                    <MdArrowUpward className="text-xs" />
+                  ) : (
+                    <MdArrowDownward className="text-xs" />
+                  )}
+                  {formatBytes(Math.abs(sizeDelta))}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
           <button
-            onClick={resetFlow}
-            className="flex-1 py-4 rounded-xl glass-card border border-outline-variant/30 text-on-surface font-label font-medium active:scale-95 transition-all text-sm uppercase tracking-wider flex items-center justify-center gap-2"
+            type="button"
+            onClick={onProcessAnother}
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-outline-variant/35 bg-surface-container text-on-surface-variant hover:text-on-surface font-label font-semibold text-xs uppercase tracking-wider transition-colors"
           >
-            <MdRefresh className="text-on-surface-variant" /> Reset
+            <MdRefresh className="text-base" />
+            New File
           </button>
           <button
-            onClick={handleDownload}
-            className="flex-2 py-4 rounded-xl bg-linear-to-br from-primary to-tertiary text-on-primary font-label font-bold tracking-tight shadow-xl shadow-primary/20 hover:shadow-primary/40 active:scale-95 transition-all flex justify-center items-center gap-2 uppercase"
+            type="button"
+            onClick={onGoHome}
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-outline-variant/35 bg-surface-container text-on-surface-variant hover:text-on-surface font-label font-semibold text-xs uppercase tracking-wider transition-colors"
           >
-            <MdDownload /> Download File
+            <MdHome className="text-base" />
+            Home
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={handleDownload}
+          disabled={!processedBlob}
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-linear-to-r from-primary to-tertiary text-on-primary font-label font-bold text-sm uppercase tracking-wider shadow-[0_6px_20px_rgba(147,170,255,0.22)] hover:shadow-[0_6px_24px_rgba(147,170,255,0.34)] disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99] transition-all"
+        >
+          <MdDownload className="text-lg" />
+          Download File
+        </button>
       </div>
     </div>
   );
